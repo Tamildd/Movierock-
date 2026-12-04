@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0f">
+<title>Movie Rock — Movies for everyone</title>
+<style>
+:root{--bg:#090a0f;--panel:#151720;--red:#e50914;--muted:#a5a7b1;--white:#f7f7f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px Arial,sans-serif}a{color:inherit;text-decoration:none}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#090a0fee;position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff12}
+.brand{font-weight:900;letter-spacing:1px;font-size:17px}.brand b{color:var(--red)}.mark{display:inline-grid;place-items:center;background:var(--red);border-radius:7px;width:28px;height:28px;margin-right:7px}
+.admin{background:transparent;border:1px solid #444;color:#fff;border-radius:7px;padding:8px 12px}
+.hero{padding:52px 20px 30px;min-height:390px;background:linear-gradient(0deg,#090a0f 0%,#090a0f22 100%),linear-gradient(90deg,#090a0f 0%,#090a0f88 60%,#090a0f22),url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200') center/cover}
+.kicker{font-size:10px;letter-spacing:2px;color:#ddd}.hero h1{font-size:clamp(38px,11vw,58px);line-height:1;margin:18px 0 12px;max-width:480px}.hero p{line-height:1.65;color:#ddd;max-width:430px;font-size:14px}.btn{display:inline-block;border:0;border-radius:7px;padding:12px 16px;background:var(--red);color:white;font-weight:bold;margin:8px 8px 0 0}
+main{padding:28px 16px 55px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.heading h2{font-size:23px;margin:0}.filters{display:flex;gap:8px;margin:0 0 18px}.filters input,.filters select{min-width:0;width:50%;background:#171923;border:1px solid #333642;border-radius:7px;padding:11px;color:white}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.movie{min-width:0;cursor:pointer}.poster{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#20222a}.movie h3{font-size:14px;margin:8px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.movie small{color:var(--muted);font-size:11px}.empty{color:var(--muted);text-align:center;padding:35px}
+footer{border-top:1px solid #242630;padding:24px 16px;color:#858894;font-size:11px;line-height:1.7}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:9;padding:16px;overflow:auto}.dialog{max-width:520px;margin:25px auto;background:#151720;border:1px solid #333642;border-radius:12px;padding:18px;position:relative}.close{float:right;background:none;border:0;color:white;font-size:25px}.dialog img{width:100%;max-height:230px;object-fit:cover;border-radius:8px}.dialog h2{margin-bottom:8px}.dialog p{color:#c1c3cc;line-height:1.6;font-size:13px}.notice{background:#292b35;border-radius:7px;padding:10px;color:#ddd;font-size:12px;margin:10px 0}.field{display:block;width:100%;margin:10px 0;background:#090a0f;border:1px solid #3a3c47;border-radius:6px;color:white;padding:11px}.legal{color:#8f929e;font-size:11px}
+@media(min-width:650px){header{padding:0 5%}.hero{padding:80px 7%;min-height:480px}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}main{padding:45px 6% 70px}.poster{aspect-ratio:2/3}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#"><span class="mark">M</span>MOVIE <b>ROCK</b></a><button class="admin" onclick="openAdmin()">Admin demo</button></header>
+<section class="hero"><div class="kicker">YOUR MOVIES. YOUR ENTERTAINMENT.</div><h1>Stories worth watching.</h1><p>Discover films in one place. Browse the catalogue and enjoy titles that are shared with permission.</p><a class="btn" href="#movies">Explore movies</a></section>
+<main id="movies"><div class="heading"><h2>Explore Movies</h2></div><div class="filters"><input id="search" placeholder="Search movies…" oninput="render()"><select id="lang" onchange="render()"><option>All languages</option><option>Tamil</option><option>Telugu</option><option>Malayalam</option><option>Hindi</option><option>English</option></select></div><div class="grid" id="grid"></div></main>
+<footer><b>MOVIE ROCK</b><br>Only movies you own or are authorized to distribute may be uploaded or downloaded. This is a starter website preview; admin uploads and cloud streaming are not connected yet.</footer>
+<div class="modal" id="movieModal" onclick="if(event.target===this)closeModal('movieModal')"><div class="dialog"><button class="close" onclick="closeModal('movieModal')">×</button><img id="detailImg" alt=""><h2 id="detailTitle"></h2><div id="detailMeta" class="legal"></div><p id="detailDesc"></p><div class="notice">Streaming and download links will be enabled after secure cloud storage is connected.</div></div></div>
+<div class="modal" id="adminModal" onclick="if(event.target===this)closeModal('adminModal')"><div class="dialog"><button class="close" onclick="closeModal('adminModal')">×</button><h2>Admin access</h2><div class="notice">This is a visual preview only. It is not a secure login and does not upload or save movies. We will connect authenticated admin access and cloud uploads in the next stage.</div><p class="legal">Do not enter or share any password here.</p></div></div>
+<script>
+const movies=[
+{title:"The Last Horizon",year:"2026",language:"English",genre:"Adventure",desc:"A sample catalogue entry. Replace this with details for a film you own or are licensed to share.",poster:"https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600"},
+{title:"City of Dreams",year:"2025",language:"Tamil",genre:"Drama",desc:"A sample catalogue entry for your authorized movie library.",poster:"https://images.unsplash.com/photo-1489599849927-2ee91ade7ba2?w=600"},
+{title:"Ocean Signal",year:"2024",language:"English",genre:"Mystery",desc:"A sample catalogue entry for your authorized movie library.",poster:"https://images.unsplash.com/photo-1500375592092-40eb2168fd21?w=600"},
+{title:"Red Planet",year:"2026",language:"Hindi",genre:"Sci-Fi",desc:"A sample catalogue entry for your authorized movie library.",poster:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=600"},
+{title:"Golden Hour",year:"2023",language:"Malayalam",genre:"Family",desc:"A sample catalogue entry for your authorized movie library.",poster:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600"},
+{title:"Beyond the Frame",year:"2025",language:"English",genre:"Documentary",desc:"A sample catalogue entry for your authorized movie library.",poster:"https://images.unsplash.com/photo-1500534623283-312aade485b7?w=600"}
+];
+function render(){const q=document.getElementById('search').value.toLowerCase(),l=document.getElementById('lang').value;const list=movies.filter(m=>(l==='All languages'||m.language===l)&&(m.title.toLowerCase().includes(q)||m.genre.toLowerCase().includes(q)));document.getElementById('grid').innerHTML=list.map(m=>`<article class="movie" onclick="showMovie(${movies.indexOf(m)})"><img class="poster" src="${m.poster}" alt="${m.title} poster"><h3>${m.title}</h3><small>${m.year} · ${m.language} · ${m.genre}</small></article>`).join('')||'<div class="empty">No movies found.</div>'}
+function showMovie(i){const m=movies[i];document.getElementById('detailImg').src=m.poster;document.getElementById('detailTitle').textContent=m.title;document.getElementById('detailMeta').textContent=`${m.year} · ${m.language} · ${m.genre}`;document.getElementById('detailDesc').textContent=m.desc;document.getElementById('movieModal').style.display='block'}
+function openAdmin(){document.getElementById('adminModal').style.display='block'}function closeModal(id){document.getElementById(id).style.display='none'}render();
+</script>
+</body></html>
