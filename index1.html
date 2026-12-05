@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090a0f">
+<title>Movie Rock</title>
+<style>
+:root{--bg:#090a0f;--panel:#151720;--red:#e50914;--muted:#a5a7b1;--white:#f7f7f8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px Arial,sans-serif}
+header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:#090a0fee;position:sticky;top:0;z-index:5;border-bottom:1px solid #ffffff12}
+.brand{font-weight:900;letter-spacing:1px;font-size:17px}.brand b{color:var(--red)}
+button,.btn{border:0;border-radius:7px;padding:11px 15px;background:var(--red);color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#292b35;border:1px solid #444}
+.hero{padding:45px 20px 30px;min-height:300px;background:linear-gradient(0deg,#090a0f,#090a0f22),linear-gradient(90deg,#090a0f,#090a0f66),url('https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200') center/cover}
+.hero h1{font-size:clamp(38px,11vw,58px);margin:16px 0 10px}.hero p{color:#ddd;line-height:1.6;max-width:430px}
+main{padding:26px 16px 55px}.filters{display:flex;gap:8px;margin:16px 0}.filters input,.filters select,input,textarea{min-width:0;width:100%;background:#090a0f;border:1px solid #3a3c47;border-radius:7px;padding:11px;color:white}
+.filters>*{width:50%}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.movie{cursor:pointer;min-width:0}.poster{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;background:#20222a}.movie h3{font-size:14px;margin:8px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.movie small,.muted{color:var(--muted);font-size:12px}
+.panel{background:var(--panel);border:1px solid #30323d;border-radius:12px;padding:16px;margin:20px 0}.hidden{display:none!important}.field{margin:10px 0}.field label{display:block;margin-bottom:6px;color:#ddd;font-size:13px}.notice{background:#292b35;border-radius:7px;padding:10px;color:#ddd;font-size:12px;margin:10px 0;line-height:1.5}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:9;padding:16px;overflow:auto}.dialog{max-width:520px;margin:25px auto;background:#151720;border:1px solid #333642;border-radius:12px;padding:18px}.dialog img{width:100%;max-height:230px;object-fit:cover;border-radius:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+footer{border-top:1px solid #242630;padding:24px 16px;color:#858894;font-size:11px;line-height:1.7}
+@media(min-width:650px){header{padding:0 5%}.hero{padding:70px 7%}.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}main{padding:40px 6% 70px}}
+</style>
+</head>
+<body>
+<header><div class="brand">MOVIE <b>ROCK</b></div><button class="secondary" id="adminToggle">Admin login</button></header>
+<section class="hero"><div class="muted">YOUR MOVIES. YOUR ENTERTAINMENT.</div><h1>Stories worth watching.</h1><p>Browse films shared with permission and enjoy your movie collection.</p><a class="btn" href="#movies">Explore movies</a></section>
+<main>
+<section id="adminPanel" class="panel hidden">
+<h2>Movie Rock Admin</h2>
+<div id="loginArea">
+<p class="muted">Sign in with the admin account created in Supabase Authentication.</p>
+<div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div>
+<div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div>
+<button id="loginBtn">Sign in</button>
+</div>
+<div id="uploadArea" class="hidden">
+<p id="signedInAs" class="muted"></p>
+<h3>Add an authorized movie</h3>
+<div class="field"><label>Movie title</label><input id="title" maxlength="150"></div>
+<div class="field"><label>Description</label><textarea id="description" rows="3"></textarea></div>
+<div class="field"><label>Language</label><input id="language" placeholder="Tamil, English, etc."></div>
+<div class="field"><label>Poster image</label><input id="posterFile" type="file" accept="image/*"></div>
+<div class="field"><label>Video file</label><input id="videoFile" type="file" accept="video/*"></div>
+<div class="notice">Upload only films you own or are licensed to distribute. Large video uploads may exceed your Supabase plan's file-size limits.</div>
+<button id="uploadBtn">Upload movie</button> <button class="secondary" id="logoutBtn">Sign out</button>
+</div>
+<p id="status" class="notice" role="status">Admin tools are available after sign-in.</p>
+</section>
+<section id="movies"><h2>Explore Movies</h2><div class="filters"><input id="search" placeholder="Search movies…"><select id="lang"><option value="">All languages</option><option>Tamil</option><option>Telugu</option><option>Malayalam</option><option>Hindi</option><option>English</option></select></div><div class="grid" id="grid"></div></section>
+</main>
+<footer><b>MOVIE ROCK</b><br>Only upload or distribute movies you own or have permission to share.</footer>
+<div class="modal" id="movieModal"><div class="dialog"><button class="secondary" id="closeModal">Close</button><img id="detailImg" alt="Movie poster"><h2 id="detailTitle"></h2><p id="detailDesc"></p><div id="videoArea"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Add your Supabase Project URL and Publishable key below.
+// A publishable/anon key is intended for browser use. NEVER put a service_role or secret key here.
+const SUPABASE_URL = "https://xazgdxzzphclgczztzxv.supabase.co/rest/v1/";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_a8XhDRk9Ksxi0zIugwqqIA_Jh-SdSaT";
+const configured = !SUPABASE_URL.includes("PASTE_") && !SUPABASE_PUBLISHABLE_KEY.includes("PASTE_");
+const supabaseClient = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+let movies = [];
+
+const $ = id => document.getElementById(id);
+function status(message){$("status").textContent=message;}
+function safeText(value){return String(value || "");}
+function escapeHtml(value){return safeText(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function loadMovies(){
+  if(!supabaseClient){$("grid").innerHTML='<p class="muted">Website connection is not configured yet. Add your Supabase URL and publishable key in this file.</p>';return;}
+  const {data,error}=await supabaseClient.from("movies").select("id,title,description,language,poster_url,video_url,created_at").order("created_at",{ascending:false});
+  if(error){$("grid").innerHTML='<p class="muted">Could not load movies: '+escapeHtml(error.message)+'</p>';return;}
+  movies=data||[]; render();
+}
+function render(){
+  const q=$("search").value.toLowerCase(), lang=$("lang").value;
+  const filtered=movies.filter(m=>(!lang||m.language===lang)&&safeText(m.title).toLowerCase().includes(q));
+  $("grid").innerHTML=filtered.map(m=>`<article class="movie" data-id="${m.id}"><img class="poster" src="${escapeHtml(m.poster_url||"")}" alt="Poster"><h3>${escapeHtml(m.title)}</h3><small>${escapeHtml(m.language)}</small></article>`).join("")||'<p class="muted">No movies found.</p>';
+  document.querySelectorAll(".movie").forEach(card=>card.addEventListener("click",()=>showMovie(card.dataset.id)));
+}
+async function showMovie(id){
+  const m=movies.find(x=>String(x.id)===String(id)); if(!m)return;
+  $("detailTitle").textContent=m.title||"";$("detailDesc").textContent=m.description||"";$("detailImg").src=m.poster_url||"";
+  $("videoArea").innerHTML="";
+  if(m.video_url){
+    const {data,error}=await supabaseClient.storage.from("movie-videos").createSignedUrl(m.video_url,3600,{download:false});
+    if(error){$("videoArea").textContent="Video unavailable: "+error.message;}
+    else {$("videoArea").innerHTML=`<video controls playsinline style="width:100%;margin-top:12px;border-radius:8px" src="${escapeHtml(data.signedUrl)}"></video><div class="actions"><a class="btn" href="${escapeHtml(data.signedUrl)}" download>Download (if authorized)</a></div>`;}
+  }
+  $("movieModal").style.display="block";
+}
+$("closeModal").onclick=()=>$("movieModal").style.display="none";
+$("adminToggle").onclick=()=>$("adminPanel").classList.toggle("hidden");
+$("search").oninput=render;$("lang").onchange=render;
+$("loginBtn").onclick=async()=>{
+ if(!supabaseClient){status("Add your Supabase URL and publishable key in this file first.");return;}
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email:$("email").value,password:$("password").value});
+ if(error){status("Sign-in failed: "+error.message);return;}
+ $("loginArea").classList.add("hidden");$("uploadArea").classList.remove("hidden");$("signedInAs").textContent="Signed in as "+data.user.email;status("Signed in. Admin permissions are checked by Supabase.");
+};
+$("logoutBtn").onclick=async()=>{await supabaseClient.auth.signOut();$("uploadArea").classList.add("hidden");$("loginArea").classList.remove("hidden");status("Signed out.");};
+$("uploadBtn").onclick=async()=>{
+ if(!supabaseClient)return status("Supabase is not configured.");
+ const title=$("title").value.trim(),poster=$("posterFile").files[0],video=$("videoFile").files[0];
+ if(!title||!poster||!video)return status("Enter a title and choose both a poster and a video.");
+ if(!poster.type.startsWith("image/")||!video.type.startsWith("video/"))return status("Choose a valid image poster and video file.");
+ const btn=$("uploadBtn");btn.disabled=true;status("Uploading poster…");
+ try{
+   const suffix=crypto.randomUUID();
+   const posterPath=`${suffix}-${poster.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+   const videoPath=`${suffix}-${video.name.replace(/[^a-zA-Z0-9._-]/g,"_")}`;
+   let r=await supabaseClient.storage.from("movie-posters").upload(posterPath,poster,{upsert:false});
+   if(r.error)throw r.error;
+   status("Poster uploaded. Uploading video…");
+   r=await supabaseClient.storage.from("movie-videos").upload(videoPath,video,{upsert:false});
+   if(r.error)throw r.error;
+   status("Saving movie details…");
+   const {error}=await supabaseClient.from("movies").insert({title,description:$("description").value.trim(),language:$("language").value.trim(),poster_url:posterPath,video_url:videoPath});
+   if(error)throw error;
+   status("Movie uploaded successfully.");$("title").value="";$("description").value="";$("language").value="";$("posterFile").value="";$("videoFile").value="";await loadMovies();
+ }catch(e){status("Upload failed: "+(e.message||String(e))+". Check bucket policies and storage limits.");}
+ finally{btn.disabled=false;}
+};
+(async()=>{
+ if(!configured){status("Setup needed: add your Supabase Project URL and Publishable key in this file.");}
+ else {
+   const {data}=await supabaseClient.auth.getSession();
+   if(data.session){$("loginArea").classList.add("hidden");$("uploadArea").classList.remove("hidden");$("signedInAs").textContent="Signed in as "+data.session.user.email;}
+   await loadMovies();
+ }
+})();
+</script>
+</body></html>
